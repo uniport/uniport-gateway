@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [Artifacts](https://nexus3.inventage.com/#browse/search=version%3D%22???%22)
 
+### Fixed
+
+- Flaky test `SessionMiddlewareTest.noResetRequestDoesNotAccessCookie`: the test browser does not persist cookies, so each request created a fresh session and the test compared two wall-clock based lifetime values, failing whenever the requests straddled a second boundary. The test now replays the session cookie, so the ignored requests hit the same session, and additionally asserts that `lastAccessed` (millisecond precision) is not modified.
+
 ## [10.5.0]-202612020725-251-6b577e4 - 2026-12-02
 
 [Artifacts](https://nexus3.inventage.com/#browse/search=version%3D%2210.5.0-202612020725-251-6b577e4%22)
