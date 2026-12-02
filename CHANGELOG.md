@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [Artifacts](https://nexus3.inventage.com/#browse/search=version%3D%2210.5.0-202612020725-251-6b577e4%22)
 
+## [10.5.0]-202612020725-251-6b577e4 - 2026-12-02
+
+[Artifacts](https://nexus3.inventage.com/#browse/search=version%3D%2210.5.0-202612020725-251-6b577e4%22)
+
 ### Added
 
 - Builds of `main` and `X.Y.x` maintenance branches now generate a CycloneDX SBOM of the Docker image and attest it (together with a SLSA provenance predicate) to the image via cosign, using the shared `shared-sbom.yml` workflow in `uniport/workflows`. Released images mirrored to the [GitHub Container Registry](https://github.com/uniport/uniport-gateway/pkgs/container/uniport-gateway) now also carry their cosign attestation and signature tags, so they can be verified with `cosign verify-attestation --key cosign.pub`.
@@ -740,6 +744,7 @@ Starting with this release, please use the following OCI registry `uniportcr.art
 - Uniport-Gateway providing reverse proxy functionality within the Inventage Portal Solution ([PORTAL-89](https://inventage-all.atlassian.net/browse/PORTAL-89)).
 
 [unreleased]: https://github.com/uniport/uniport-gateway/compare/10.5.0...main
+[10.5.0]: https://github.com/uniport/uniport-gateway/compare/10.5.0...10.5.0
 [10.5.0]: https://github.com/uniport/uniport-gateway/compare/10.4.0...10.5.0
 [10.4.0]: https://github.com/uniport/uniport-gateway/compare/10.3.0...10.4.0
 [10.3.0]: https://github.com/uniport/uniport-gateway/compare/10.2.0...10.3.0
