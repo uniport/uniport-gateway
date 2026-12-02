@@ -43,7 +43,7 @@ public abstract class AbstractCorsMiddlewareOptions implements MiddlewareOptions
     public int getMaxAgeSeconds() {
         logDefault(LOGGER, CorsMiddlewareFactory.MAX_AGE_SECONDS, DEFAULT_MAX_AGE_SECONDS);
         return DEFAULT_MAX_AGE_SECONDS;
-    };
+    }
 
     @Default
     @JsonProperty(CorsMiddlewareFactory.ALLOW_CREDENTIALS)

@@ -15,4 +15,8 @@
         <Class name="~.*"/>
         <Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/>
     </Match>
+    <!-- Immutables-generated init shims; SpotBugs 4.10.5+ reports false-positive AT_* threading bugs there. -->
+    <Match>
+        <Class name="~.*\$InitShim"/>
+    </Match>
 </FindBugsFilter>
