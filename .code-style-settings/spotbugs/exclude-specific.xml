@@ -23,6 +23,11 @@
         <Bug pattern="AT_NONATOMIC_64BIT_PRIMITIVE,AT_STALE_THREAD_WRITE_OF_PRIMITIVE"/>
     </Match>
     <Match>
+        <!-- Immutables-generated init shims, false positives since SpotBugs 4.10.5 -->
+        <Class name="~.*\$InitShim"/>
+        <Bug pattern="AT_NONATOMIC_64BIT_PRIMITIVE,AT_STALE_THREAD_WRITE_OF_PRIMITIVE"/>
+    </Match>
+    <Match>
         <Class name="~.*(Middleware)"/>
         <Bug pattern="RV_RETURN_VALUE_IGNORED_NO_SIDE_EFFECT,UC_USELESS_OBJECT"/>
     </Match>
