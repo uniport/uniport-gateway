@@ -8,7 +8,7 @@ Java 21 / Vert.x reverse proxy gateway with plugin-based middleware. Maven multi
 - `server` – Core gateway (entrypoints, routers, 30+ middlewares, proxy)
 - `extensions` – Example custom middleware plugin (SPI-based)
 - `config-schemas` – JSON schema generation from Java models
-- `docs` – MkDocs documentation (Node `20.9.0` via `frontend-maven-plugin`)
+- `docs` – MkDocs documentation (Node via `frontend-maven-plugin`, version set by `node.version` in `docs/pom.xml`)
 - `helm` – Kubernetes Helm chart
 - `starter-kit` – Step-by-step example configs (one feature per step, shared docker-compose)
 
