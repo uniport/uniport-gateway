@@ -1,5 +1,6 @@
 package ch.uniport.gateway.proxy.service;
 
+import ch.uniport.gateway.proxy.config.model.AbstractServiceModel;
 import ch.uniport.gateway.proxy.middleware.Middleware;
 import ch.uniport.gateway.proxy.middleware.TraceMiddleware;
 import ch.uniport.gateway.proxy.service.contextAware.ContextAwareHttpServerRequest;
@@ -12,6 +13,7 @@ import io.vertx.core.http.HttpClient;
 import io.vertx.core.http.HttpClientOptions;
 import io.vertx.core.http.HttpHeaders;
 import io.vertx.core.http.HttpServerRequest;
+import io.vertx.core.http.PoolOptions;
 import io.vertx.core.net.HostAndPort;
 import io.vertx.core.net.JksOptions;
 import io.vertx.core.net.SocketAddress;
@@ -62,6 +64,27 @@ public class ReverseProxy extends TraceMiddleware {
         String httpsTrustStorePassword,
         boolean verbose
     ) {
+        this(vertx, name, serverHost, serverPort, serverProtocol,
+            httpsTrustAll, httpsVerifyHostname, httpsTrustStorePath, httpsTrustStorePassword,
+            AbstractServiceModel.DEFAULT_SERVICE_MAX_POOL_SIZE,
+            AbstractServiceModel.DEFAULT_SERVICE_MAX_WAIT_QUEUE_SIZE,
+            verbose);
+    }
+
+    public ReverseProxy(
+        Vertx vertx,
+        String name,
+        String serverHost,
+        int serverPort,
+        String serverProtocol,
+        Boolean httpsTrustAll,
+        Boolean httpsVerifyHostname,
+        String httpsTrustStorePath,
+        String httpsTrustStorePassword,
+        int maxPoolSize,
+        int maxWaitQueueSize,
+        boolean verbose
+    ) {
         Objects.requireNonNull(vertx, "vertx must not be null");
         Objects.requireNonNull(name, "name must not be null");
         Objects.requireNonNull(serverHost, "serverHost must not be null");
@@ -84,6 +107,8 @@ public class ReverseProxy extends TraceMiddleware {
                 httpsVerifyHostname,
                 httpsTrustStorePath,
                 httpsTrustStorePassword,
+                maxPoolSize,
+                maxWaitQueueSize,
                 vertx))
             .origin(serverPort, serverHost);
 
@@ -101,6 +126,8 @@ public class ReverseProxy extends TraceMiddleware {
         Boolean httpsVerifyHostname,
         String httpsTrustStorePath,
         String httpsTrustStorePassword,
+        int maxPoolSize,
+        int maxWaitQueueSize,
         Vertx vertx
     ) {
         final HttpClientOptions options = new HttpClientOptions();
@@ -118,7 +145,13 @@ public class ReverseProxy extends TraceMiddleware {
             LOGGER.info("using HTTPS for host '{}'", serverHost);
         }
 
-        return vertx.createHttpClient(options);
+        final PoolOptions poolOptions = new PoolOptions()
+            .setHttp1MaxSize(maxPoolSize)
+            .setMaxWaitQueueSize(maxWaitQueueSize);
+        LOGGER.debug("using connection pool for host '{}' with maxPoolSize={} and maxWaitQueueSize={}",
+            serverHost, maxPoolSize, maxWaitQueueSize);
+
+        return vertx.createHttpClient(options, poolOptions);
     }
 
     @Override

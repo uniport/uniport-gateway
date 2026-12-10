@@ -69,6 +69,8 @@ public class DynamicConfiguration {
     public static final String SERVICE_SERVER_HTTPS_OPTIONS_TRUST_STORE_PATH = "trustStorePath";
     public static final String SERVICE_SERVER_HTTPS_OPTIONS_TRUST_STORE_PASSWORD = "trustStorePassword";
     public static final String SERVICE_VERBOSE = "verbose";
+    public static final String SERVICE_MAX_POOL_SIZE = "maxPoolSize";
+    public static final String SERVICE_MAX_WAIT_QUEUE_SIZE = "maxWaitQueueSize";
 
     // A word consisting solely of underscores, digits, and alphabetics from the
     // portable character set.
@@ -154,6 +156,12 @@ public class DynamicConfiguration {
                     .allowAdditionalProperties(false)))
             .optionalProperty(SERVICE_VERBOSE, Schemas.booleanSchema()
                 .defaultValue(AbstractServiceModel.DEFAULT_SERVICE_VERBOSE))
+            .optionalProperty(SERVICE_MAX_POOL_SIZE, Schemas.intSchema()
+                .with(io.vertx.json.schema.draft7.dsl.Keywords.minimum(1))
+                .defaultValue(AbstractServiceModel.DEFAULT_SERVICE_MAX_POOL_SIZE))
+            .optionalProperty(SERVICE_MAX_WAIT_QUEUE_SIZE, Schemas.intSchema()
+                .with(io.vertx.json.schema.draft7.dsl.Keywords.minimum(-1))
+                .defaultValue(AbstractServiceModel.DEFAULT_SERVICE_MAX_WAIT_QUEUE_SIZE))
             .allowAdditionalProperties(false);
         return serviceSchema;
     }

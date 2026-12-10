@@ -40,6 +40,8 @@ public class ReverseProxyFactory {
                 httpsOptions.verifyHostname(),
                 httpsOptions.getTrustStorePath(),
                 httpsOptions.getTrustStorePassword(),
+                options.getMaxPoolSize(),
+                options.getMaxWaitQueueSize(),
                 options.isVerbose()));
     }
 }

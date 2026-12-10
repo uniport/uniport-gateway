@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [Artifacts](https://nexus3.inventage.com/#browse/search=version%3D%22???%22)
 
+### Added
+
+- Services support the new options `maxPoolSize` (default `5`) and `maxWaitQueueSize` (default `-1` = unbounded) to configure the connection pool of the HTTP client to the backend. Previously, the Vert.x defaults were always used, which limited the number of parallel backend requests to 5 per router and verticle instance.
+
 ### Fixed
 
 - Flaky test `SessionMiddlewareTest.noResetRequestDoesNotAccessCookie`: the test browser does not persist cookies, so each request created a fresh session and the test compared two wall-clock based lifetime values, failing whenever the requests straddled a second boundary. The test now replays the session cookie, so the ignored requests hit the same session, and additionally asserts that `lastAccessed` (millisecond precision) is not modified.

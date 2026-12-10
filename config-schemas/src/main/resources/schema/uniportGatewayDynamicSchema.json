@@ -1400,6 +1400,16 @@
               "name" : {
                 "type" : "string"
               },
+              "maxPoolSize" : {
+                "default" : 5,
+                "type" : "integer",
+                "minimum" : 1.0
+              },
+              "maxWaitQueueSize" : {
+                "default" : -1,
+                "type" : "integer",
+                "minimum" : -1.0
+              },
               "verbose" : {
                 "default" : false,
                 "type" : "boolean"

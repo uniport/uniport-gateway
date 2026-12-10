@@ -315,6 +315,26 @@ public class DynamicConfigurationTest {
                                         1234))))
                     .add(new JsonObject())));
 
+        final JsonObject singleHttpServiceWithPoolOptions = buildConfiguration(
+            withServices(
+                withService("foo",
+                    withServers(withServer("localhost", 1234)),
+                    service -> service
+                        .put(DynamicConfiguration.SERVICE_MAX_POOL_SIZE, 50)
+                        .put(DynamicConfiguration.SERVICE_MAX_WAIT_QUEUE_SIZE, 200))));
+
+        final JsonObject singleHttpServiceWithInvalidMaxPoolSize = buildConfiguration(
+            withServices(
+                withService("foo",
+                    withServers(withServer("localhost", 1234)),
+                    service -> service.put(DynamicConfiguration.SERVICE_MAX_POOL_SIZE, 0))));
+
+        final JsonObject singleHttpServiceWithInvalidMaxWaitQueueSize = buildConfiguration(
+            withServices(
+                withService("foo",
+                    withServers(withServer("localhost", 1234)),
+                    service -> service.put(DynamicConfiguration.SERVICE_MAX_WAIT_QUEUE_SIZE, -2))));
+
         final JsonObject httpRouterWithMiddlewareAndService = new JsonObject().put(DynamicConfiguration.HTTP,
             new JsonObject()
                 .put(DynamicConfiguration.ROUTERS, new JsonArray()
@@ -433,6 +453,9 @@ public class DynamicConfigurationTest {
             Arguments.of("accept two valid services", doubleHttpServices, complete, expectedTrue),
             Arguments.of("reject duplicated services", duplicatedHttpServices, complete, expectedFalse),
             Arguments.of("reject complete and empty services", completeAndEmptyHttpServices, complete, expectedFalse),
+            Arguments.of("accept single service with pool options", singleHttpServiceWithPoolOptions, complete, expectedTrue),
+            Arguments.of("reject single service with maxPoolSize < 1", singleHttpServiceWithInvalidMaxPoolSize, complete, expectedFalse),
+            Arguments.of("reject single service with maxWaitQueueSize < -1", singleHttpServiceWithInvalidMaxWaitQueueSize, complete, expectedFalse),
 
             // routers (complete)
             Arguments.of("accept http config with router referencing middleware and service", httpRouterWithMiddlewareAndService, complete, expectedTrue),

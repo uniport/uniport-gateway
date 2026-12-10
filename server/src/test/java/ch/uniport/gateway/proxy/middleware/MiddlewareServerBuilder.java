@@ -414,6 +414,19 @@ public final class MiddlewareServerBuilder {
             verbose));
     }
 
+    public MiddlewareServerBuilder withProxyMiddlewareWithPool(String host, int maxPoolSize, int maxWaitQueueSize) {
+        return withMiddleware(new ReverseProxy(vertx, "proxy",
+            host, requireBackendPort(),
+            AbstractServiceModel.DEFAULT_SERVICE_SERVER_PROTOCOL,
+            AbstractServiceModel.DEFAULT_SERVICE_SERVER_HTTPS_OPTIONS_TRUST_ALL,
+            AbstractServiceModel.DEFAULT_SERVICE_SERVER_HTTPS_OPTIONS_VERIFY_HOSTNAME,
+            AbstractServiceModel.DEFAULT_SERVICE_SERVER_HTTPS_OPTIONS_TRUST_STORE_PATH,
+            AbstractServiceModel.DEFAULT_SERVICE_SERVER_HTTPS_OPTIONS_TRUST_STORE_PASSWORD,
+            maxPoolSize,
+            maxWaitQueueSize,
+            AbstractServiceModel.DEFAULT_SERVICE_VERBOSE));
+    }
+
     public MiddlewareServerBuilder withProxyMiddleware(String host, int port, String serverProtocol, boolean httpsTrustAll, boolean verifyHost, String httpsTrustStorePath, String httpsTrustStorePassword) {
         return withMiddleware(new ReverseProxy(vertx, "proxy", host, port, serverProtocol, httpsTrustAll, verifyHost, httpsTrustStorePath, httpsTrustStorePassword, false));
     }

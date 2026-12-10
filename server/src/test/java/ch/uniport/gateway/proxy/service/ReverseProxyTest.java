@@ -479,4 +479,81 @@ public class ReverseProxyTest {
             }));
         }));
     }
+
+    @Test
+    void maxPoolSizeLimitsParallelBackendRequests(Vertx vertx, VertxTestContext testCtx) throws InterruptedException {
+        assertParallelBackendRequests(vertx, testCtx, 2, 6, 2);
+    }
+
+    @Test
+    void largerMaxPoolSizeAllowsMoreParallelBackendRequests(Vertx vertx, VertxTestContext testCtx) throws InterruptedException {
+        assertParallelBackendRequests(vertx, testCtx, 10, 6, 6);
+    }
+
+    private void assertParallelBackendRequests(
+        Vertx vertx, VertxTestContext testCtx, int maxPoolSize, int requests, int expectedParallelism
+    ) throws InterruptedException {
+        // given
+        final AtomicInteger inFlight = new AtomicInteger();
+        final AtomicInteger maxInFlight = new AtomicInteger();
+        final Handler<RoutingContext> backendHandler = ctx -> {
+            maxInFlight.accumulateAndGet(inFlight.incrementAndGet(), Math::max);
+            // hold every request for a while, so that parallel requests overlap
+            vertx.setTimer(300, t -> {
+                inFlight.decrementAndGet();
+                ctx.response().end();
+            });
+        };
+
+        final MiddlewareServer gateway = uniportGateway(vertx, testCtx)
+            .withBackend(vertx, backendHandler)
+            .withProxyMiddlewareWithPool("localhost", maxPoolSize, -1)
+            .build().start();
+
+        // when
+        final AtomicInteger completed = new AtomicInteger();
+        for (int i = 0; i < requests; i++) {
+            gateway.incomingRequest(HttpMethod.GET, "/", response -> {
+                VertxAssertions.assertEquals(testCtx, HttpResponseStatus.OK.code(), response.statusCode());
+                if (completed.incrementAndGet() == requests) {
+                    // then
+                    VertxAssertions.assertEquals(testCtx, expectedParallelism, maxInFlight.get());
+                    testCtx.completeNow();
+                }
+            });
+        }
+        assertTrue(testCtx.awaitCompletion(10, TimeUnit.SECONDS));
+    }
+
+    @Test
+    void maxWaitQueueSizeRejectsRequestsExceedingTheQueue(Vertx vertx, VertxTestContext testCtx) throws InterruptedException {
+        // given: a single connection and no wait queue
+        final AtomicReference<RoutingContext> heldRequest = new AtomicReference<>();
+        final AtomicReference<Runnable> onFirstRequestArrived = new AtomicReference<>();
+        final Handler<RoutingContext> backendHandler = ctx -> {
+            heldRequest.set(ctx);
+            onFirstRequestArrived.get().run();
+        };
+
+        final MiddlewareServer gateway = uniportGateway(vertx, testCtx)
+            .withBackend(vertx, backendHandler)
+            .withProxyMiddlewareWithPool("localhost", 1, 0)
+            .build().start();
+
+        final Checkpoint firstResponse = testCtx.checkpoint();
+        final Checkpoint secondResponse = testCtx.checkpoint();
+
+        // when: the second request arrives while the only connection is busy
+        onFirstRequestArrived.set(() -> gateway.incomingRequest(HttpMethod.GET, "/", response -> {
+            // then: it is rejected instead of being queued
+            VertxAssertions.assertEquals(testCtx, HttpResponseStatus.BAD_GATEWAY.code(), response.statusCode());
+            secondResponse.flag();
+            heldRequest.get().response().end();
+        }));
+
+        gateway.incomingRequest(HttpMethod.GET, "/", response -> {
+            VertxAssertions.assertEquals(testCtx, HttpResponseStatus.OK.code(), response.statusCode());
+            firstResponse.flag();
+        });
+    }
 }

@@ -659,6 +659,8 @@ Services are responsible for configuring how the actual services are reached, wh
 | `name` | Yes | String | - | Name of the service. |
 | `servers` | Yes | List of tuple of protocol (optional `http` (=default) or `https`) host (String), port (Integer) and httpsOptions (Object) | - | Servers specify a single instance of your program. The Host, Port, and Https options point to a specific instance. |
 | `verbose` | No | Boolean | false | If enabled, all outgoing requests and incoming responses are logged. A log level of INFO or higher is required for this (DEBUG/TRACE). |
+| `maxPoolSize` | No | Integer | 5 | Maximum number of HTTP/1.x connections to the backend per HTTP client (minimum `1`). A separate client is created for every router referencing this service and for every verticle instance, so the maximum number of parallel backend requests is `maxPoolSize × routers × VERTICLE_INSTANCES`. Requests above this limit wait in the wait queue. |
+| `maxWaitQueueSize` | No | Integer | -1 | Maximum number of requests per HTTP client waiting for a free connection. `-1` means unbounded. Requests exceeding the limit are answered with `502 Bad Gateway`. |
 | `httpsOptions` | No | Object |  | Defines the outgoing HTTPS connection. The `httpOptions` only take effect if the protocol is set to `https`. |
 | `httpsOptions.verifyHostname` | No | Boolean | true | Checks whether the hostname in the server's certificate matches the hostname of the server the client is connecting to. |
 | `httpsOptions.trustAll` | No | Boolean | true | Should all server certificates be trusted? |
@@ -668,6 +670,10 @@ Services are responsible for configuring how the actual services are reached, wh
 !!! warning "Service Name"
 
     The character `@` is not allowed in the Service Name.
+
+!!! tip "Connection pool"
+
+    With the defaults, at most 5 requests per router and verticle instance are forwarded to a backend in parallel; further requests are queued and their latency increases. Increase `maxPoolSize` for backends with slow responses or high request rates.
 
 !!! example
 

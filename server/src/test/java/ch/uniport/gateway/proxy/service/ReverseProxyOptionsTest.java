@@ -3,6 +3,7 @@ package ch.uniport.gateway.proxy.service;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import ch.uniport.gateway.proxy.config.DynamicConfiguration;
 import ch.uniport.gateway.proxy.config.model.ServiceModel;
@@ -12,6 +13,8 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.ThrowingSupplier;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 public class ReverseProxyOptionsTest {
 
@@ -27,6 +30,8 @@ public class ReverseProxyOptionsTest {
         final String httpsTrustStorePath = "aPath";
         final String httpsTrustStorePassword = "aPassword";
         final Boolean verbose = true;
+        final Integer maxPoolSize = 42;
+        final Integer maxWaitQueueSize = 100;
 
         final JsonObject json = JsonObject.of(
             DynamicConfiguration.SERVICE_NAME, aName,
@@ -40,7 +45,9 @@ public class ReverseProxyOptionsTest {
                         DynamicConfiguration.SERVICE_SERVER_HTTPS_OPTIONS_TRUST_ALL, httpsTrustAll,
                         DynamicConfiguration.SERVICE_SERVER_HTTPS_OPTIONS_TRUST_STORE_PATH, httpsTrustStorePath,
                         DynamicConfiguration.SERVICE_SERVER_HTTPS_OPTIONS_TRUST_STORE_PASSWORD, httpsTrustStorePassword))),
-            DynamicConfiguration.SERVICE_VERBOSE, verbose);
+            DynamicConfiguration.SERVICE_VERBOSE, verbose,
+            DynamicConfiguration.SERVICE_MAX_POOL_SIZE, maxPoolSize,
+            DynamicConfiguration.SERVICE_MAX_WAIT_QUEUE_SIZE, maxWaitQueueSize);
 
         // when
         final ThrowingSupplier<ServiceModel> parse = () -> new ObjectMapper().readValue(json.encode(), ServiceModel.class);
@@ -63,5 +70,46 @@ public class ReverseProxyOptionsTest {
         assertEquals(httpsTrustStorePassword, options.getServers().get(0).getHTTPs().getTrustStorePassword());
 
         assertEquals(verbose, options.isVerbose());
+        assertEquals(maxPoolSize, options.getMaxPoolSize());
+        assertEquals(maxWaitQueueSize, options.getMaxWaitQueueSize());
+    }
+
+    @Test
+    public void shouldUseVertxPoolDefaults() {
+        // given
+        final JsonObject json = minimalService();
+
+        // when
+        final ThrowingSupplier<ServiceModel> parse = () -> new ObjectMapper().readValue(json.encode(), ServiceModel.class);
+
+        // then
+        final ServiceModel options = assertDoesNotThrow(parse);
+        assertEquals(5, options.getMaxPoolSize());
+        assertEquals(-1, options.getMaxWaitQueueSize());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "0, -1",
+        "-1, -1",
+        "5, -2",
+    })
+    public void shouldRejectInvalidPoolOptions(int maxPoolSize, int maxWaitQueueSize) {
+        // given
+        final JsonObject json = minimalService()
+            .put(DynamicConfiguration.SERVICE_MAX_POOL_SIZE, maxPoolSize)
+            .put(DynamicConfiguration.SERVICE_MAX_WAIT_QUEUE_SIZE, maxWaitQueueSize);
+
+        // when / then
+        assertThrows(Exception.class, () -> new ObjectMapper().readValue(json.encode(), ServiceModel.class));
+    }
+
+    private static JsonObject minimalService() {
+        return JsonObject.of(
+            DynamicConfiguration.SERVICE_NAME, "aName",
+            DynamicConfiguration.SERVICE_SERVERS, List.of(
+                Map.of(
+                    DynamicConfiguration.SERVICE_SERVER_HOST, "aServerHost",
+                    DynamicConfiguration.SERVICE_SERVER_PORT, 1234)));
     }
 }
