@@ -85,6 +85,8 @@ jobs:
     with:
       version: ${{ needs.build.outputs.VERSION }}
       dtrack_runner: inventage-ephemeral-linux-amd64
+      # Off while the runner group is unavailable; the upload job would otherwise queue until GitHub cancels it after 24h.
+      upload_to_dependency_track: false
     secrets:
       NEXUS3_PW: ${{ secrets.NEXUS3_PW }}
       COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
