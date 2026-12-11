@@ -5,13 +5,22 @@ run-name: "Maven build workflow #${{ github.run_number }} triggered by ${{ githu
 on:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      skip-publish:
+        description: "Run 'mvn install' and push nothing to Nexus"
+        type: boolean
+        default: false
+      nexus-user:
+        description: "Nexus user for NEXUS3_PW, defaults to vars.NEXUS3_USER"
+        type: string
+        default: ""
     secrets:
       NEXUS3_PW:
         required: true
       NEXUS_NPM_TOKEN_READ_ONLY:
         required: true
       MACDUFF_KEYCHAIN_PASSWORD:
-        required: true
+        required: false
     outputs:
       VERSION:
         description: "Build version"
@@ -37,7 +46,7 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     env:
-      CI_AUTH_USR: ${{ vars.NEXUS3_USER }}
+      CI_AUTH_USR: ${{ inputs.nexus-user || vars.NEXUS3_USER }}
       CI_AUTH_PSW: ${{ secrets.NEXUS3_PW }}
       HELM_REGISTRY_CONFIG: "~/.docker/config.json"
     outputs:
@@ -54,10 +63,6 @@ jobs:
         with:
           # Need to fetch everything, otherwise "spotless-maven-plugin" fails because we reference origin/main branch in the configuration
           fetch-depth: 0
-          # Under pull_request_target (dependabot-pr.yml) the default ref is the base branch,
-          # which would build base instead of the PR's proposed changes. Pin to the PR head
-          # when available; fall back to github.sha for push/dispatch.
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Setup Maven Variables
         id: vars
@@ -116,7 +121,7 @@ jobs:
 
       - name: Maven build
         run: |
-          mvn -B -V --no-transfer-progress --update-snapshots --settings .github/settings.xml -DmultiArchBuild=true -Djava.io.tmpdir=. deploy
+          mvn -B -V --no-transfer-progress --update-snapshots --settings .github/settings.xml -DmultiArchBuild=true -Djava.io.tmpdir=. ${{ inputs.skip-publish && 'install' || 'deploy' }}
 
       - name: Checkstyle
         run: |

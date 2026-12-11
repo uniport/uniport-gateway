@@ -1,9 +1,11 @@
-# This workflow does have access to secrets and has a read-write token
-# https://github.com/dependabot/dependabot-core/issues/3253#issuecomment-852541544
+# On PRs opened by Dependabot, GitHub passes Dependabot secrets
+# (Settings > Secrets and variables > Dependabot) and a read-only GITHUB_TOKEN.
+# When a person pushes to the Dependabot branch, the run gets the Actions
+# secrets, so both sets need the same values.
 name: Dependabot PR Check
 
 on:
-  pull_request_target:
+  pull_request:
 
 # Prevent running builds for the same branch in parallel
 # New workflows will cancel existing workflows…
@@ -15,14 +17,18 @@ jobs:
   build:
     name: Build (preview)
     # Run for Dependabot PRs, including follow-up fixes a human pushes onto the
-    # Dependabot branch. Restricted to same-repo branches so fork PRs can never
-    # build with secrets.
+    # Dependabot branch. Fork PRs get no secrets and the build would fail, so
+    # skip them.
     if: ${{ github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'dependabot/') }}
     uses: ./.github/workflows/build.yml
+    with:
+      # Build and test only. The read-only user from dependabot.yml can pull
+      # from Nexus but cannot push to it.
+      skip-publish: true
+      nexus-user: inventage-uniport-readonly
     secrets:
-      NEXUS3_PW: ${{ secrets.NEXUS3_PW }}
+      NEXUS3_PW: ${{ secrets.NEXUS_NPM_PASSWORD_READ_ONLY }}
       NEXUS_NPM_TOKEN_READ_ONLY: ${{ secrets.NEXUS_NPM_TOKEN_READ_ONLY }}
-      MACDUFF_KEYCHAIN_PASSWORD: ${{ secrets.MACDUFF_KEYCHAIN_PASSWORD }}
 
   automerge:
     name: Auto-Merge
