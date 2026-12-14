@@ -9,38 +9,42 @@ All examples are based on the same docker compose file [docker-compose.yml](./do
 ## Overview
 
 
-| Middleware                     | Step 1 | Step 2 | Step 3 | Step 4 | Step 5 | Step 6 | Step 7 | Step 8 | Step 9 |
-|--------------------------------| :----: | ------ | ------ | ------ | ------ | ------ | ------ | ------ | ------ |
-| authorizationBearer            |        |        | ✅      |        | ✅      |        | ✅      |        |        |
-| backchannellogout              |        |        |        |        |        |        | ✅      |        |        |
-| bearerOnly                     |        |        |        |        |        |        |        | ✅      |        |
-| bodyHandler                    |        |        |        |        |        |        |        |        |        |
-| checkJWT                       |        |        |        |        |        |        |        |        |        |
-| checkRoute                     |        |        |        |        |        |        |        |        |        |
-| claimToHeader                  |        |        |        |        |        |        |        |        |        |
-| cors                           |        |        |        |        |        |        |        |        |        |
-| csp                            |        |        |        |        |        |        |        |        |        |
-| cspViolationReportingServer    |        |        |        |        |        |        |        |        |        |
-| csrf                           |        |        |        |        |        |        |        |        |        |
-| customResponse                 |        |        |        |        |        |        |        |        | ✅      |
-| headers                        |        |        |        | ✅      |        | ✅      |        |        |        |
-| languageCookie                 |        |        |        |        |        |        |        |        |        |
-| matomo                         |        |        |        |        |        |        |        |        |        |
-| oauth2                         |        |        | ✅      |        | ✅      |        | ✅      |        |        |
-| oauth2registration             |        |        |        |        |        |        |        |        |        |
-| openTelemetry                  |        | ✅      | ✅      |        | ✅      | ✅      | ✅      | ✅      |        |
-| passAuthorization              |        |        |        |        |        |        |        |        |        |
-| redirectRegex                  |   ✅    | ✅      | ✅      | ✅      |        | ✅      | ✅      | ✅      |        |
-| replacedSessionCookieDetection |        |        |        |        |        |        |        |        |        |
-| replacePathRegex               |        |        |        |        |        |        |        |        |        |
-| responseSessionCookieRemoval   |        |        |        |        |        |        |        |        |        |
-| requestResponseLogger          |        | ✅      | ✅      |        | ✅      | ✅      | ✅      | ✅      |        |
-| `_session_`                    |        |        | ✅      |        | ✅      |        | ✅      |        |        |
-| session                        |        |        | ✅      |        | ✅      |        | ✅      |        |        |
-| sessionBag                     |        |        |        |        |        |        |        |        |        |
+| Middleware                     | Step 0 | Step 1 | Step 2 | Step 3 | Step 4 | Step 5 | Step 6 | Step 7 | Step 8 | Step 9 |
+|--------------------------------|---| :----: | ------ | ------ | ------ | ------ | ------ | ------ | ------ | ------ |
+| authorizationBearer            |   |        |        | ✅      |        | ✅      |        | ✅      |        |        |
+| backchannellogout              |   |        |        |        |        |        |        | ✅      |        |        |
+| bearerOnly                     |   |        |        |        |        |        |        |        | ✅      |        |
+| bodyHandler                    |   |        |        |        |        |        |        |        |        |        |
+| checkJWT                       |   |        |        |        |        |        |        |        |        |        |
+| checkRoute                     |   |        |        |        |        |        |        |        |        |        |
+| claimToHeader                  |   |        |        |        |        |        |        |        |        |        |
+| cors                           |   |        |        |        |        |        |        |        |        |        |
+| csp                            |   |        |        |        |        |        |        |        |        |        |
+| cspViolationReportingServer    |   |        |        |        |        |        |        |        |        |        |
+| csrf                           |   |        |        |        |        |        |        |        |        |        |
+| customResponse                 |   |        |        |        |        |        |        |        |        | ✅      |
+| headers                        |   |        |        |        | ✅      |        | ✅      |        |        |        |
+| languageCookie                 |   |        |        |        |        |        |        |        |        |        |
+| matomo                         |   |        |        |        |        |        |        |        |        |        |
+| oauth2                         |   |        |        | ✅      |        | ✅      |        | ✅      |        |        |
+| oauth2registration             |   |        |        |        |        |        |        |        |        |        |
+| openTelemetry                  |   |        | ✅      | ✅      |        | ✅      | ✅      | ✅      | ✅      |        |
+| passAuthorization              |   |        |        |        |        |        |        |        |        |        |
+| redirectRegex                  |   |   ✅    | ✅      | ✅      | ✅      |        | ✅      | ✅      | ✅      |        |
+| replacedSessionCookieDetection |   |        |        |        |        |        |        |        |        |        |
+| replacePathRegex               |   |        |        |        |        |        |        |        |        |        |
+| responseSessionCookieRemoval   |   |        |        |        |        |        |        |        |        |        |
+| requestResponseLogger          |   |        | ✅      | ✅      |        | ✅      | ✅      | ✅      | ✅      |        |
+| `_session_`                    |   |        |        | ✅      |        | ✅      |        | ✅      |        |        |
+| session                        |   |        |        | ✅      |        | ✅      |        | ✅      |        |        |
+| sessionBag                     |   |        |        |        |        |        |        |        |        |        |
 
 
 ## Steps
+
+### Step 0
+
+[Uniport-Gateway as the simplest reverse proxy](./step0/README.md) for one service (`httpbin1`).
 
 ### Step 1
 

@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Services support the new options `maxPoolSize` (default `5`) and `maxWaitQueueSize` (default `-1` = unbounded) to configure the connection pool of the HTTP client to the backend. Previously, the Vert.x defaults were always used, which limited the number of parallel backend requests to 5 per router and verticle instance.
+- Services support the new options `maxPoolSize` (default `5`) and `maxWaitQueueSize` (default `-1` = unbounded) to configure the connection pool of the HTTP client to the backend. Previously, the Vert.x defaults were always used, which limited the number of parallel backend requests to 5 per router and verticle instance ([GH-212](https://github.com/uniport/uniport-gateway/issues/212)).
 
 ### Fixed
 

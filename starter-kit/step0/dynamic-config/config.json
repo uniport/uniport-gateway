@@ -1,0 +1,30 @@
+{
+    "http": {
+        "routers": [
+            {
+                "name": "root",
+                "rule": "PathPrefix('/')",
+                "service": "httpbin1"
+            },
+            {
+                "name": "local.uniport.ch",
+                "rule": "Host('local.uniport.ch')",
+                "priority": 50,
+                "service": "httpbin1"
+            }
+        ],
+        "middlewares": [],
+        "services": [
+            {
+                "name": "httpbin1",
+                "maxPoolSize": 50,
+                "servers": [
+                    {
+                        "host": "httpbin1",
+                        "port": "80"
+                    }
+                ]
+            }
+        ]
+    }
+}
