@@ -10,7 +10,12 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.binder.jvm.JvmMemoryMetrics;
 import io.micrometer.core.instrument.binder.system.ProcessorMetrics;
 import io.opentelemetry.api.OpenTelemetry;
+import io.opentelemetry.context.Context;
 import io.opentelemetry.sdk.autoconfigure.AutoConfiguredOpenTelemetrySdk;
+import io.opentelemetry.sdk.autoconfigure.AutoConfiguredOpenTelemetrySdkBuilder;
+import io.opentelemetry.sdk.trace.ReadWriteSpan;
+import io.opentelemetry.sdk.trace.ReadableSpan;
+import io.opentelemetry.sdk.trace.SpanProcessor;
 import io.vertx.core.DeploymentOptions;
 import io.vertx.core.Launcher;
 import io.vertx.core.Vertx;
@@ -145,8 +150,25 @@ public class GatewayLauncher extends Launcher {
     }
 
     private OpenTelemetry configureOpenTelemetry() {
-        // https://opentelemetry.io/docs/instrumentation/java/manual/#auto-configuration
-        return AutoConfiguredOpenTelemetrySdk.initialize().getOpenTelemetrySdk();
+        return openTelemetrySdkBuilder()
+            .setResultAsGlobal()
+            .build()
+            .getOpenTelemetrySdk();
+    }
+
+    /**
+     * Auto-configures the OpenTelemetry SDK from the OTEL_* environment variables / otel.* system properties.
+     * See https://opentelemetry.io/docs/languages/java/configuration/
+     *
+     * A no-op span processor is always registered: without any span processor (e.g. with
+     * OTEL_TRACES_EXPORTER=none) the SDK hands out a no-op tracer, which yields invalid spans
+     * with the trace id 00000000000000000000000000000000. The gateway relies on valid trace ids
+     * (X-Uniport-Trace-Id header, traceId in logs), regardless of whether spans are exported.
+     */
+    static AutoConfiguredOpenTelemetrySdkBuilder openTelemetrySdkBuilder() {
+        return AutoConfiguredOpenTelemetrySdk.builder()
+            .addTracerProviderCustomizer(
+                (tracerProviderBuilder, config) -> tracerProviderBuilder.addSpanProcessor(new NoopSpanProcessor()));
     }
 
     private VertxPrometheusOptions configurePrometheus() {
@@ -174,5 +196,32 @@ public class GatewayLauncher extends Launcher {
         final MeterRegistry registry = BackendRegistries.getDefaultNow();
         new JvmMemoryMetrics().bindTo(registry);
         new ProcessorMetrics().bindTo(registry);
+    }
+
+    /**
+     * Span processor that does nothing. Unlike the SDK internal no-op processor, it is not recognized by
+     * the SDK as "no span processor", so the SDK keeps creating real spans with valid trace ids.
+     */
+    static final class NoopSpanProcessor implements SpanProcessor {
+
+        @Override
+        public void onStart(Context parentContext, ReadWriteSpan span) {
+            // nothing to do
+        }
+
+        @Override
+        public boolean isStartRequired() {
+            return false;
+        }
+
+        @Override
+        public void onEnd(ReadableSpan span) {
+            // nothing to do
+        }
+
+        @Override
+        public boolean isEndRequired() {
+            return false;
+        }
     }
 }

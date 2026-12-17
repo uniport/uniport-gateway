@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 [Artifacts](https://nexus3.inventage.com/#browse/search=version%3D%22???%22)
 
+### Fixed
+
+- The `openTelemetry` middleware set the trace id `00000000000000000000000000000000` (in the `X-Uniport-Trace-Id` response header and the `traceId` of the logging contextual data) when no traces exporter was configured (e.g. `OTEL_TRACES_EXPORTER=none`, the default of the Helm chart). Since the OpenTelemetry SDK hands out a no-op tracer if no span processor is registered, the gateway now always registers a no-op span processor, so valid trace ids are generated regardless of the configured exporter ([GH-221](https://github.com/uniport/uniport-gateway/issues/221)).
+
 ## [10.6.0]-202612110837-269-ec1d7f2 - 2026-12-11
 
 [Artifacts](https://nexus3.inventage.com/#browse/search=version%3D%2210.6.0-202612110837-269-ec1d7f2%22)
