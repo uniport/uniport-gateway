@@ -2,7 +2,7 @@
 
 The Uniport-Gateway acts as an reverse proxy for all requests in Uniport.
 
-![Concept Overview](data/Concept.png)
+![Concept Overview](data/Concept.drawio.png)
 
 ---
 
